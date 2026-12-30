@@ -1,4 +1,4 @@
-.TH GPU-SWITCH 8 "2026-11-22" "gpu-switch" "System Administration"
+.TH GPU-SWITCH 8 "2026-12-26" "gpu-switch" "System Administration"
 .SH NAME
 gpu-switch \- choose the NVIDIA dGPU power state for the next boot (ASUS laptops)
 .SH SYNOPSIS
@@ -31,7 +31,8 @@ operating systems (Windows "Eco mode") see it too.
 .SH COMMANDS
 .TP
 .B status
-Show the current state and the state after the next reboot (default).
+Show the current state and the state after the next reboot (default). If the
+last attempt to apply a pending request failed, also show when and why.
 .TP
 .BR on ", " off
 Set the desired state for the next boot.
@@ -63,6 +64,9 @@ or
 Writable by group
 .BR wheel ,
 so no password is needed. If missing, the current state is kept.
+.TP
+.I /var/lib/gpu-switch/last-error
+Why the last attempt failed. Removed by a successful attempt or a new request.
 .TP
 .I /sys/class/firmware-attributes/asus-armoury/attributes/dgpu_disable/current_value
 Firmware attribute: 0 = dGPU on, 1 = dGPU off.
@@ -103,6 +107,13 @@ The switch succeeded, or there was nothing to do.
 After a failed switch,
 .B gpu-switch status
 still shows a pending change.
+.SH BUGS
+On the GA401QM, Linux 7.3.6 to at least 7.3.11 always refuses to switch the
+dGPU off ("asus_armoury: Cannot disable dGPU when it is in use"): the firmware
+value the kernel checks is nonzero even when the dGPU is powered down.
+Switching off last worked on 7.3.5. If the driver supports runtime D3
+.RI ( /proc/driver/nvidia/gpus/*/power ),
+the dGPU powers down by itself when idle.
 .SH NOTES
 Do not use
 .B asusctl armoury set dgpu_disable

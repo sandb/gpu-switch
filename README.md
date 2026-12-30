@@ -1,5 +1,9 @@
 # gpu-switch
 
+> **Retired (December 2026), repository archived.** On the laptop this was written for, the NVIDIA GPU now powers itself down when idle: with Linux 7.3.11 and `nvidia-open` 620.85.02, runtime D3 is enabled, and the GPU goes to D3cold and wakes up for a display on the dock, without a reboot. Which update enabled this is unknown. `gpu-switch off` also no longer works there since Linux 7.3.6 (see [Caveats](#caveats)). The rest of this README describes the situation before that.
+>
+> **console-follow** is still useful. To install only that: `sudo ./install.sh --console-follow-only --with-auto-follow`.
+
 Switch the NVIDIA dGPU of an ASUS laptop fully **off or on for the next boot**, safely, through the firmware's `dgpu_disable` setting. Plus **console-follow**, which moves the Linux text consoles (TTY login) off the dGPU before it's switched off, and can optionally put them on an external display connected to the dGPU.
 
 Written for and tested on an **ASUS ROG Zephyrus G14 GA401QM** (2021, Ryzen 9 5900HS + RTX 3060) running Arch Linux with the `nvidia-open` driver. It may work on other ASUS laptops with the same firmware attribute; see [Other laptops](#other-laptops).
@@ -33,7 +37,7 @@ Then reboot. No sudo needed for members of group `wheel`. Example Sway binding:
 ```
 bindsym $mod+Shift+g exec gpu-switch toggle --notify
 ```
-What happened at the last shutdown: `journalctl -b -1 -u gpu-switch`.
+What happened at the last shutdown: `gpu-switch status` shows the reason if a switch failed; the full log is in `journalctl -b -1 -u gpu-switch`.
 
 Full documentation: `man gpu-switch`, `man console-follow`.
 
@@ -80,6 +84,7 @@ Test both directions, with a way back (a second user session or an SSH login), a
 
 ## Caveats
 
+- **Switching off is broken on the GA401QM with Linux 7.3.6 to at least 7.3.11**: the kernel always refuses with `asus_armoury: Cannot disable dGPU when it is in use`, because the firmware value it checks is nonzero even when the dGPU is powered down. It last worked on 7.3.5. If `/proc/driver/nvidia/gpus/*/power` shows runtime D3 as enabled, the dGPU powers down by itself when idle, and you may not need gpu-switch.
 - `dgpu_disable` lives in the firmware, so **other operating systems see it too**: with the dGPU off, Windows has no NVIDIA GPU (same as Armoury Crate Eco mode). A change made in Windows is undone at the next Linux shutdown if the desired state says otherwise.
 - With the dGPU off, every output wired to it (here: USB-C/DisplayPort) is dead.
 - This writes a firmware setting. It works well on the tested laptop, but use it at your own risk (see LICENSE).
